@@ -1,5 +1,6 @@
 # Original iPhone photos (may contain location data); the site uses the JPGs in images/
 *.HEIC
 *.heic
-# Original song file; the site uses herr-vitz-rap.mp3
+# Raw song files; the site uses herr-vitz-rap.mp3 and herr-vitz-rap-original.mp3
 Herr Vitz*.Rap.mp3
+2026-12-08_18_38_25.mp3

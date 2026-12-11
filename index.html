@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Danke, Herr Vitz</title>
-<meta name="claude:search" content="A farewell letter page from a pupil to his teacher, styled like a page from a school notebook with ruled lines and a red margin. Visitors play a self-made rap on a drawn cassette tape whose reels spin, look at a child's flower drawing and handwritten letter taped onto the page, and read the letter typed out. Also a thank-you card, goodbye letter or Abschiedsbrief.">
+<meta name="claude:search" content="A farewell letter page from a pupil to his teacher, styled like a page from a school notebook with ruled lines and a red margin. Visitors pick and play two versions of a self-made rap on a drawn cassette tape whose reels spin, look at a child's flower drawing and handwritten letter taped onto the page, and read the letter typed out. Also a thank-you card, goodbye letter or Abschiedsbrief.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -58,6 +58,17 @@ input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:v
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--brown);border:3px solid #fff;margin-top:-6px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--brown);border:3px solid #fff}
 input[type=range]:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+.tracks{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:2px dashed var(--rule)}
+.trk{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;border:0;background:transparent;color:var(--ink);font:700 16px Nunito,sans-serif;text-align:left;cursor:pointer}
+.trk:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.trk:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.trk.on{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.trk-name{flex:1}
+.trk-len{color:var(--soft);font-weight:400;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--rule)}
+.note-ic svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trk.on .note-ic{background:var(--red)}
+.trk.on .note-ic svg{stroke:#fff}
 .err{font-size:14px;color:var(--red);margin:8px 0 0;min-height:0}
 .paper{background-color:var(--paper);background-image:linear-gradient(90deg,transparent calc(max(5vw,16px) + 26px),var(--red) calc(max(5vw,16px) + 26px),var(--red) calc(max(5vw,16px) + 28px),transparent calc(max(5vw,16px) + 28px)),repeating-linear-gradient(transparent 0 37px,var(--rule) 37px 38px)}
 .letter{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start;padding-left:44px}
@@ -144,13 +155,23 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
             <svg viewBox="0 0 24 24" id="icon"><path d="M7 4.5v15l13-7.5z"/></svg>
           </button>
           <div class="track">
-            <b>Der Herr-Vitz-Rap</b>
+            <b id="ttl">Das Original</b>
             <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Stelle im Lied">
             <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
           </div>
         </div>
+        <div class="tracks" aria-label="Lieder">
+          <button type="button" class="trk on" data-src="herr-vitz-rap-original.mp3" data-title="Das Original" aria-pressed="true">
+            <span class="note-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg></span>
+            <span class="trk-name">Das Original</span><span class="trk-len">2:01</span>
+          </button>
+          <button type="button" class="trk" data-src="herr-vitz-rap.mp3" data-title="Der Remix" aria-pressed="false">
+            <span class="note-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg></span>
+            <span class="trk-name">Der Remix</span><span class="trk-len">1:38</span>
+          </button>
+        </div>
         <p class="err" id="err" role="status"></p>
-        <audio id="audio" src="herr-vitz-rap.mp3" preload="metadata"></audio>
+        <audio id="audio" src="herr-vitz-rap-original.mp3" preload="metadata"></audio>
       </div>
     </div>
   </div>
@@ -224,6 +245,23 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
   audio.addEventListener('ended', () => { audio.currentTime = 0; paint(); });
   audio.addEventListener('error', () => { err.textContent = 'Das Lied konnte nicht geladen werden.'; });
   playBtn.addEventListener('click', toggle);
+
+  const ttl = document.getElementById('ttl');
+  const trks = [...document.querySelectorAll('.trk')];
+  for (const t of trks) {
+    t.addEventListener('click', () => {
+      if (audio.getAttribute('src') !== t.dataset.src) {
+        audio.pause();
+        audio.src = t.dataset.src;
+        audio.load();
+        ttl.textContent = t.dataset.title;
+        dur.textContent = t.querySelector('.trk-len').textContent;
+        seek.value = 0; seek.style.setProperty('--p', '0%'); cur.textContent = '0:00';
+        for (const o of trks) { o.classList.toggle('on', o === t); o.setAttribute('aria-pressed', o === t); }
+      }
+      if (audio.paused) toggle();
+    });
+  }
   seek.addEventListener('input', () => {
     if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
     seek.style.setProperty('--p', seek.value + '%');
